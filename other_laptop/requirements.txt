@@ -1,0 +1,21 @@
+# Project Palm - backbone comparison
+#
+# INSTALL TORCH FIRST, SEPARATELY, WITH THE CUDA INDEX URL.
+# Plain "pip install torch" gives a CPU-only build that silently ignores your
+# GPU. On the original laptop that mistake meant every extraction ran on the
+# CPU while a perfectly good card sat idle.
+#
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+#
+# (cu126 suits any driver from 525 upward, which covers every current card.
+#  Check https://pytorch.org/get-started/locally/ if yours is older.)
+#
+# Then:
+#   pip install -r requirements.txt
+
+timm>=1.0.9
+numpy>=1.24
+scikit-learn>=1.3
+pillow>=10.0
+lightgbm>=4.0
+catboost>=1.2

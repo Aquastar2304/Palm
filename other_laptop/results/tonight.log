@@ -1,0 +1,30 @@
+[12:21:04] ==============================================================================
+[12:21:04] run_tonight.py   stages: (none)   budget 99.0 h   mil False
+[12:21:04]   120 manuscripts, 2520 crops, 44008 tiles, classes ['Tantra', 'astrology', 'literature']
+[12:21:04] ==============================================================================
+
+[12:21:08] EVALUATION  3 classes ['Tantra', 'astrology', 'literature']  120 manuscripts  chance 0.3333  1 SE +/-0.040
+[12:21:08]   representation                         nestedF1  detail
+[12:21:08]   ------------------------------------------------------------------------------
+[12:24:12]   ViT-B 224  (current best)                0.7494  1536d 3.1min fold1={'C': 1, 'gamma': 0.3, 'n_components': 128}
+[12:24:12]   ViT-B 336  (item 6)                           -  (not built)
+[12:24:12]   ViT-B 224+336 multiscale (item 7)             -  (not built)
+[12:24:12]   ViT-L 224  (item 8)                           -  (not built)
+[12:24:12]   ViT-L + ViT-B 224                             -  (not built)
+[12:24:12]   no-background grey (item 10a)                 -  (not built)
+[12:24:12]   Otsu binarised (item 10b)                     -  (not built)
+[12:24:12]   raw + no-background                           -  (not built)
+
+[12:24:12] BEST: ViT-B 224  (current best) -> 0.7494   (previous headline 0.7410)
+[12:24:12]                 precision    recall  f1-score   support
+[12:24:12]   
+[12:24:12]         Tantra      0.711     0.800     0.753        40
+[12:24:12]      astrology      0.750     0.675     0.711        40
+[12:24:12]     literature      0.795     0.775     0.785        40
+[12:24:12]   
+[12:24:12]       accuracy                          0.750       120
+[12:24:12]      macro avg      0.752     0.750     0.749       120
+[12:24:12]   weighted avg      0.752     0.750     0.749       120
+[12:24:12]   
+
+[12:24:12] ALL DONE in 0.05 h   log: C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\tonight.log

@@ -1,0 +1,132 @@
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : alexnet, dinov2, convnextv2, clip, siglip, fusion
+cv        : project5 (folds cut on EAP PROJECT - unseen photo sessions)
+reps      : pca256
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+ALEXNET   2012 supervised ImageNet CNN. The known ceiling, ~0.55.
+==============================================================================
+  reusing existing Xtiles.npy
+  pooled -> (3368, 4096)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.4151   0.3656      n/a      n/a  0.8873       7
+  ExtraTrees    pca256       0.3962   0.3495      n/a      n/a  1.0000      10
+  LightGBM      pca256       0.4088   0.3688      n/a      n/a  1.0000      42
+  SVC_rbf_C10   pca256       0.4088   0.3554      n/a      n/a  0.9948      14
+  CatBoost      pca256       0.3962   0.3436      n/a      n/a  0.9994     197
+alexnet: ok in 4.6 min
+
+==============================================================================
+DINOV2   self-supervised, 142M images; best frozen linear-probe features
+==============================================================================
+  reusing existing Xtiles.npy
+  pooled -> (3368, 1536)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.3711   0.3387      n/a      n/a  0.9291       5
+  ExtraTrees    pca256       0.3082   0.2636      n/a      n/a  1.0000      10
+  LightGBM      pca256       0.3774   0.3340      n/a      n/a  1.0000      39
+  SVC_rbf_C10   pca256       0.3711   0.3285      n/a      n/a  0.9974      14
+  CatBoost      pca256       0.3836   0.3311      n/a      n/a  0.9999     194
+dinov2: ok in 4.4 min
+
+==============================================================================
+CONVNEXTV2   modern CNN, ImageNet-22k; isolates architecture from pretraining
+==============================================================================
+  reusing existing Xtiles.npy
+  pooled -> (3368, 1024)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.3899   0.3551      n/a      n/a  0.9284       2
+  ExtraTrees    pca256       0.3270   0.2859      n/a      n/a  1.0000       8
+  LightGBM      pca256       0.3585   0.3194      n/a      n/a  1.0000      39
+  SVC_rbf_C10   pca256       0.3648   0.3290      n/a      n/a  0.9991      14
+  CatBoost      pca256       0.3522   0.3147      n/a      n/a  0.9995     220
+convnextv2: ok in 4.7 min
+
+==============================================================================
+CLIP   400M image-text pairs; broad semantic vocabulary
+==============================================================================
+  reusing existing Xtiles.npy
+  pooled -> (3368, 1536)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.3836   0.3538      n/a      n/a  0.9298       3
+  ExtraTrees    pca256       0.3585   0.3338      n/a      n/a  1.0000      10
+  LightGBM      pca256       0.3711   0.3399      n/a      n/a  1.0000      40
+  SVC_rbf_C10   pca256       0.3836   0.3502      n/a      n/a  0.9972      15
+  CatBoost      pca256       0.3711   0.3279      n/a      n/a  0.9998     212
+clip: ok in 4.7 min
+
+==============================================================================
+SIGLIP   sigmoid-loss image-text model; usually beats CLIP at equal size
+==============================================================================
+  reusing existing Xtiles.npy
+  pooled -> (3368, 1536)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.3899   0.3489      n/a      n/a  0.9314       3
+  ExtraTrees    pca256       0.3836   0.3583      n/a      n/a  1.0000      10
+  LightGBM      pca256       0.4025   0.3637      n/a      n/a  1.0000      40
+  SVC_rbf_C10   pca256       0.4214   0.3834      n/a      n/a  0.9971      14
+  CatBoost      pca256       0.3962   0.3585      n/a      n/a  0.9997     188
+siglip: ok in 4.3 min
+
+==============================================================================
+FUSION   all backbones concatenated - complementary errors
+==============================================================================
+  precomputed crop features - no extraction needed
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.3962   0.3621      n/a      n/a  0.9522       8
+  ExtraTrees    pca256       0.3396   0.2987      n/a      n/a  1.0000      14
+  LightGBM      pca256       0.3836   0.3344      n/a      n/a  1.0000      43
+  SVC_rbf_C10   pca256       0.4025   0.3639      n/a      n/a  0.9975      19
+  CatBoost      pca256       0.3711   0.3254      n/a      n/a  0.9999     181
+fusion: ok in 4.4 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  siglip      pca256    LightGBM      loso159     0.5855  +0.0417
+  siglip      full      CatBoost      group5      0.5844  +0.0445
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  fusion      pca256    LDA           loso159     0.5696  +0.0173
+  fusion      pca256    CatBoost      group5      0.5682  +0.0283
+  fusion      pca256    SVC_rbf_C10   loso159     0.5645  +0.0304
+  fusion      pca256    LightGBM      group5      0.5635  +0.0348
+  siglip      pca256    LDA           loso159     0.5606  +0.0083
+  fusion      pca256    LightGBM      loso159     0.5601  +0.0163
+  siglip      pca256    LightGBM      group5      0.5595  +0.0308
+  fusion      pca256    SVC_rbf_C10   group5      0.5532  +0.0735
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 27.1 min

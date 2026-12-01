@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+# Data: ~14.5 GB of manuscript photographs and cached feature matrices.
+# None of it belongs in a git repository, and most of it is not ours to
+# redistribute.  The code here reproduces all of it from the IIIF manifests.
+# ---------------------------------------------------------------------------
+New Dataset/*
+!New Dataset/*.py
+!New Dataset/*.csv
+!New Dataset/*.xlsx
+
+other_laptop/data/
+other_laptop/data_merged/
+alexnet/
+Final Dataset/
+
+# cached backbone features - Xtiles.npy alone is ~220 MB per backbone
+*.npy
+
+*.zip
+
+# ---------------------------------------------------------------------------
+# Third-party material we must not republish
+# ---------------------------------------------------------------------------
+# published papers (AlexNet, XGBoost, LightGBM, CatBoost, scikit-learn, ...)
+reference/
+
+# British Library EAP manuscript photographs.  Every .jpg in this project is
+# either a page from the archive or a crop of one; the licence for
+# redistributing them has not been established, so there is no public mirror
+# of them here.  Charts and plots are .png and ARE included - they are
+# derived statistics, not images of the manuscripts.
+*.jpg
+*.jpeg
+diagnostics/
+
+# slides, kept out by choice
+presentation/
+
+# ---------------------------------------------------------------------------
+# Local noise
+# ---------------------------------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

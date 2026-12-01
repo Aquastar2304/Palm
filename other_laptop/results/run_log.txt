@@ -1,0 +1,44 @@
+
+==== run 2026-11-14 22:19:35 ====
+dinov2: ok in 169.4 min
+
+==== run 2026-11-15 02:21:15 ====
+fusion: ok in 0.1 min
+
+==== run 2026-11-15 02:39:48 ====
+layout: ok in 0.7 min
+
+==== run 2026-11-15 02:40:34 ====
+layout: ok in 0.7 min
+
+==== run 2026-11-15 02:52:37 ====
+alexnet: ok in 90.5 min
+
+==== run 2026-11-15 04:23:13 ====
+dinov2: ok in 37.9 min
+
+==== run 2026-11-15 05:01:11 ====
+convnextv2: ok in 115.3 min
+
+==== run 2026-11-15 06:56:37 ====
+clip: ok in 134.3 min
+
+==== run 2026-11-15 09:11:01 ====
+siglip: ok in 132.9 min
+
+==== run 2026-11-15 11:24:08 ====
+fusion: ok in 4.5 min
+
+==== run 2026-11-15 11:28:42 ====
+fusion: ok in 49.1 min
+
+==== run 2026-11-15 12:17:53 ====
+siglip: ok in 38.6 min
+
+==== run 2026-11-15 14:34:15 ====
+alexnet: ok in 4.6 min
+dinov2: ok in 4.4 min
+convnextv2: ok in 4.7 min
+clip: ok in 4.7 min
+siglip: ok in 4.3 min
+fusion: ok in 4.4 min

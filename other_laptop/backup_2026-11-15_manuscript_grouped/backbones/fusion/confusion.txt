@@ -1,0 +1,144 @@
+
+===== fusion | pca256 | LDA | group5 (SOURCE, n=159) =====
+[[20  5 11  4]
+ [ 6 22  8  4]
+ [ 7  8 17  7]
+ [ 5  3  8 24]]
+              precision    recall  f1-score   support
+
+      Tantra       0.53      0.50      0.51        40
+   astrology       0.58      0.55      0.56        40
+    ayurveda       0.39      0.44      0.41        39
+  literature       0.62      0.60      0.61        40
+
+    accuracy                           0.52       159
+   macro avg       0.53      0.52      0.52       159
+weighted avg       0.53      0.52      0.52       159
+
+===== fusion | pca256 | ExtraTrees | group5 (SOURCE, n=159) =====
+[[19  7  9  5]
+ [ 4 22  7  7]
+ [ 8  7 16  8]
+ [ 4  1  7 28]]
+              precision    recall  f1-score   support
+
+      Tantra       0.54      0.47      0.51        40
+   astrology       0.59      0.55      0.57        40
+    ayurveda       0.41      0.41      0.41        39
+  literature       0.58      0.70      0.64        40
+
+    accuracy                           0.53       159
+   macro avg       0.53      0.53      0.53       159
+weighted avg       0.53      0.53      0.53       159
+
+===== fusion | pca256 | LightGBM | group5 (SOURCE, n=159) =====
+[[22  6  7  5]
+ [ 6 24  5  5]
+ [ 9  5 17  8]
+ [ 3  3  7 27]]
+              precision    recall  f1-score   support
+
+      Tantra       0.55      0.55      0.55        40
+   astrology       0.63      0.60      0.62        40
+    ayurveda       0.47      0.44      0.45        39
+  literature       0.60      0.68      0.64        40
+
+    accuracy                           0.57       159
+   macro avg       0.56      0.57      0.56       159
+weighted avg       0.56      0.57      0.56       159
+
+===== fusion | pca256 | SVC_rbf_C10 | group5 (SOURCE, n=159) =====
+[[21  6  8  5]
+ [ 8 24  4  4]
+ [ 8  6 18  7]
+ [ 4  2  9 25]]
+              precision    recall  f1-score   support
+
+      Tantra       0.51      0.53      0.52        40
+   astrology       0.63      0.60      0.62        40
+    ayurveda       0.46      0.46      0.46        39
+  literature       0.61      0.62      0.62        40
+
+    accuracy                           0.55       159
+   macro avg       0.55      0.55      0.55       159
+weighted avg       0.55      0.55      0.55       159
+
+===== fusion | pca256 | CatBoost | group5 (SOURCE, n=159) =====
+[[23  6  6  5]
+ [ 8 22  6  4]
+ [ 6  8 17  8]
+ [ 3  2  6 29]]
+              precision    recall  f1-score   support
+
+      Tantra       0.57      0.57      0.57        40
+   astrology       0.58      0.55      0.56        40
+    ayurveda       0.49      0.44      0.46        39
+  literature       0.63      0.72      0.67        40
+
+    accuracy                           0.57       159
+   macro avg       0.57      0.57      0.57       159
+weighted avg       0.57      0.57      0.57       159
+
+===== fusion | pca256 | LDA | loso159 (SOURCE, n=159) =====
+[[19  6 10  5]
+ [ 5 26  5  4]
+ [ 6  7 18  8]
+ [ 2  2  8 28]]
+              precision    recall  f1-score   support
+
+      Tantra       0.59      0.47      0.53        40
+   astrology       0.63      0.65      0.64        40
+    ayurveda       0.44      0.46      0.45        39
+  literature       0.62      0.70      0.66        40
+
+    accuracy                           0.57       159
+   macro avg       0.57      0.57      0.57       159
+weighted avg       0.57      0.57      0.57       159
+
+===== fusion | pca256 | ExtraTrees | loso159 (SOURCE, n=159) =====
+[[18  9  8  5]
+ [ 5 23  7  5]
+ [ 8  6 18  7]
+ [ 3  1 10 26]]
+              precision    recall  f1-score   support
+
+      Tantra       0.53      0.45      0.49        40
+   astrology       0.59      0.57      0.58        40
+    ayurveda       0.42      0.46      0.44        39
+  literature       0.60      0.65      0.63        40
+
+    accuracy                           0.53       159
+   macro avg       0.54      0.53      0.53       159
+weighted avg       0.54      0.53      0.53       159
+
+===== fusion | pca256 | LightGBM | loso159 (SOURCE, n=159) =====
+[[20  7 10  3]
+ [ 5 26  5  4]
+ [ 8  6 18  7]
+ [ 3  2 10 25]]
+              precision    recall  f1-score   support
+
+      Tantra       0.56      0.50      0.53        40
+   astrology       0.63      0.65      0.64        40
+    ayurveda       0.42      0.46      0.44        39
+  literature       0.64      0.62      0.63        40
+
+    accuracy                           0.56       159
+   macro avg       0.56      0.56      0.56       159
+weighted avg       0.56      0.56      0.56       159
+
+===== fusion | pca256 | SVC_rbf_C10 | loso159 (SOURCE, n=159) =====
+[[19  6 10  5]
+ [ 5 28  3  4]
+ [ 6  5 19  9]
+ [ 3  3 10 24]]
+              precision    recall  f1-score   support
+
+      Tantra       0.58      0.47      0.52        40
+   astrology       0.67      0.70      0.68        40
+    ayurveda       0.45      0.49      0.47        39
+  literature       0.57      0.60      0.59        40
+
+    accuracy                           0.57       159
+   macro avg       0.57      0.57      0.56       159
+weighted avg       0.57      0.57      0.57       159

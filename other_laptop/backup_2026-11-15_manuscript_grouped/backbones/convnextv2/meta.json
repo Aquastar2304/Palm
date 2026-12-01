@@ -1,0 +1,11 @@
+{
+  "backbone": "convnextv2",
+  "timm_id": "convnextv2_base.fcmae_ft_in22k_in1k",
+  "pool": "pooled",
+  "dim": 1024,
+  "tiles": 58071,
+  "img": 224,
+  "device": "cuda",
+  "fp16": true,
+  "extract_seconds": 5662.9
+}

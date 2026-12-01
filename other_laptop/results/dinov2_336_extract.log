@@ -1,0 +1,8 @@
+spec OK: vit_base_patch14_dinov2.lvd142m {'img_size': 336} pool cls+mean img 336
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  model  vit_base_patch14_dinov2.lvd142m  (cls+mean)
+  device cuda   fp16 True   input 336x336   batch 16
+  tiles  58071  from 3368 crops
+  dim    1536
+  loader 6 worker process(es)   amp True
+    crop     4/3368   tiles     48/58071       1 tiles/s   ETA 690.0 min

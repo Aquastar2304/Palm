@@ -1,0 +1,42 @@
+{
+  "alexnet": {
+    "finished": "2026-11-15 04:23:08",
+    "minutes": 90.5,
+    "status": "ok"
+  },
+  "best-loso": {
+    "finished": "2026-11-15 12:56:31",
+    "minutes": 38.7,
+    "status": "ok"
+  },
+  "clip": {
+    "finished": "2026-11-15 09:10:57",
+    "minutes": 134.4,
+    "status": "ok"
+  },
+  "convnextv2": {
+    "finished": "2026-11-15 06:56:33",
+    "minutes": 115.4,
+    "status": "ok"
+  },
+  "dinov2-loso": {
+    "finished": "2026-11-15 05:01:09",
+    "minutes": 38.0,
+    "status": "ok"
+  },
+  "fusion": {
+    "finished": "2026-11-15 11:28:40",
+    "minutes": 4.7,
+    "status": "ok"
+  },
+  "fusion-loso": {
+    "finished": "2026-11-15 12:17:51",
+    "minutes": 49.2,
+    "status": "ok"
+  },
+  "siglip": {
+    "finished": "2026-11-15 11:24:00",
+    "minutes": 133.1,
+    "status": "ok"
+  }
+}

@@ -1,0 +1,58 @@
+data     : C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\data_merged
+split    : seed 0, outer fold 0 of 5, grouped by manuscript
+
+==========================================================================
+A.  SHAP for the reported model   DINOv2 -> PCA(256) -> L2 -> SVC
+==========================================================================
+  crops 3431 train / 857 test     params {'n_components': 256, 'C': 10, 'gamma': 0.1}
+  this fold's held-out macro-F1: 0.7633 over 68 manuscripts
+  (run_v3.py reports 0.7703 averaged over all five folds)
+  KernelSHAP: 40 background points, 150 crops explained, 256 features
+  (sampled, not exact - KernelSHAP approximates for a non-tree model)
+
+  top principal components by mean |SHAP|:
+  feature mean|SHAP|      Tantra   astrology  literature
+  ------------------------------------------------------
+  PC2       0.0735      0.0799      0.0265      0.1140
+  PC4       0.0606      0.0236      0.0652      0.0929
+  PC3       0.0571      0.0141      0.0698      0.0874
+  PC1       0.0468      0.0509      0.0602      0.0293
+  PC11      0.0395      0.0468      0.0087      0.0630
+  PC6       0.0390      0.0268      0.0253      0.0649
+  PC7       0.0323      0.0545      0.0278      0.0147
+  PC10      0.0301      0.0384      0.0040      0.0478
+  PC17      0.0283      0.0483      0.0197      0.0169
+  PC8       0.0217      0.0383      0.0174      0.0094
+  PC40      0.0205      0.0282      0.0332      0.0000
+  PC9       0.0179      0.0208      0.0306      0.0022
+
+  concentration: top 10 components carry 65.2% of all attribution, top 50 carry 97.6%
+  wrote C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\shap\dinov2_pca_shap_bar.png
+  PC2 exemplars -> C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\shap\pc002_exemplars.jpg
+      high  +0.38  crops/astrology/EAP12603029/ஜாதகக் குறிப்பு- கிரக ஆரூடம் - 59.jpg
+      high  +0.37  crops/astrology/EAP12603029/ஜாதகக் குறிப்பு- கிரக ஆரூடம் - 63.jpg
+      high  +0.36  crops/astrology/EAP12603029/ஜாதகக் குறிப்பு- கிரக ஆரூடம் - 56.jpg
+      high  +0.36  crops/Tantra/EAP1260761/மந்திரம் - விசவித்தை - 12.jpg
+      low   -0.42  crops_v3/Tantra/EAP121712757/மாந்திரீகம் - 13.jpg
+      low   -0.38  crops/literature/EAP121712344/சங்கர சதாசிவ மாலை - 3.jpg
+      low   -0.38  crops/literature/EAP121715/மகாபாரத அம்மானை - 3.jpg
+      low   -0.37  crops_v3/literature/EAP810111/நூல் 1 கும்பமுனி மதிவெண்பா- 100; நூல் 2 அகத்தியர - 39.jpg
+  PC4 exemplars -> C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\shap\pc004_exemplars.jpg
+      high  +0.48  crops_v3/literature/EAP1260318/திருக்கோண நாதர் மும்மணிமாலை - 3.jpg
+      high  +0.47  crops_v3/literature/EAP1260741/கந்தபுராணம் - 1025.jpg
+      high  +0.46  crops_v3/literature/EAP1056115/திருச்செந்தூர் புராணம் [18th century-19th centur - 32.jpg
+      high  +0.45  crops_v3/literature/EAP1056115/திருச்செந்தூர் புராணம் [18th century-19th centur - 150.jpg
+      low   -0.26  crops/astrology/EAP1260242/சாதக நிரூபனம் - 61.jpg
+      low   -0.24  crops_v3/Tantra/EAP12603012/மந்திரம் - 17.jpg
+      low   -0.24  crops_v3/astrology/EAP12171130/ஆரூட நூல் - 141.jpg
+      low   -0.23  crops/astrology/EAP105661/திரு செல்லப்பா புதல்வன் ஜனன சாதகம் [20th century - 7.jpg
+  PC3 exemplars -> C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\shap\pc003_exemplars.jpg
+      high  +0.40  crops/astrology/EAP6891221/Astrology - Palm leaf 1 - 25.jpg
+      high  +0.39  crops_v3/astrology/EAP6893511/Astrology - 42.jpg
+      high  +0.39  crops/astrology/EAP121711410/சோதிட செய்திகள் - 73.jpg
+      high  +0.39  crops/Tantra/EAP12171274/மந்திரங்களும் சக்கரங்களும் - 10.jpg
+      low   -0.43  crops/literature/EAP12171374/நல்லாப்பிள்ளை பாரதம் விராட பருவம் - 3.jpg
+      low   -0.42  crops_v3/Tantra/EAP121711697/மாந்திரீக நூல் - 3.jpg
+      low   -0.42  crops/literature/EAP12171444/அஞ்ஞவதைப் பரணி - 3.jpg
+      low   -0.42  crops/Tantra/EAP121712905/அகத்தியர் லோக மாரணம் - 3.jpg
+  section A done in 55.6 min

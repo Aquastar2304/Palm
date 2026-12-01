@@ -1,0 +1,11 @@
+{
+  "backbone": "dinov2_v3",
+  "timm_id": "vit_base_patch14_dinov2.lvd142m",
+  "pool": "cls+mean",
+  "dim": 1536,
+  "tiles": 73121,
+  "img": 224,
+  "device": "cuda",
+  "fp16": true,
+  "extract_seconds": 10542.1
+}

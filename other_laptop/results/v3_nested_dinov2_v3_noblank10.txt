@@ -1,0 +1,25 @@
+merged dataset, 339 manuscripts, 3 classes
+scores: ['0.7560', '0.7741', '0.7476', '0.7589', '0.7765']
+
+              precision    recall  f1-score   support
+
+      Tantra      0.743     0.704     0.723       115
+   astrology      0.726     0.706     0.716       109
+  literature      0.798     0.861     0.828       115
+
+    accuracy                          0.758       339
+   macro avg      0.756     0.757     0.756       339
+weighted avg      0.756     0.758     0.757       339
+
+
+confusion (rows=true):
+[[81 21 13]
+ [20 77 12]
+ [ 8  8 99]]
+
+chosen hyperparameters per fold:
+  {'C': 1, 'gamma': 'scale', 'n_components': 128}
+  {'C': 10, 'gamma': 0.1, 'n_components': 256}
+  {'C': 1, 'gamma': 'scale', 'n_components': 256}
+  {'C': 1, 'gamma': 0.3, 'n_components': 256}
+  {'C': 1, 'gamma': 'scale', 'n_components': 256}

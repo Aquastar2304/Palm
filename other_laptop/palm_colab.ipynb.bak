@@ -1,0 +1,311 @@
+{
+ "nbformat": 4,
+ "nbformat_minor": 0,
+ "metadata": {
+  "colab": {"provenance": [], "toc_visible": true},
+  "kernelspec": {"name": "python3", "display_name": "Python 3"},
+  "accelerator": "GPU"
+ },
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Project Palm - ResNet-18 fine-tuning on Colab\n",
+    "\n",
+    "Four-way domain classification of Tamil palm-leaf manuscripts (Tantra,\n",
+    "astrology, ayurveda, literature) from photographs. 159 manuscripts,\n",
+    "3368 crops, 58071 tiles. Scored as macro-F1 over the 159 manuscripts,\n",
+    "voting tile to crop to manuscript.\n",
+    "\n",
+    "**Before you start:** set Runtime - Change runtime type - **L4 GPU**, and\n",
+    "upload `palm.tar` to the root of My Drive.\n",
+    "\n",
+    "**Run cells 1-5 first**, read the throughput number, then decide whether to\n",
+    "start the long runs in cells 6 and 7. Do not use Run All: cells 6 and 7 are\n",
+    "about 70 minutes each."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 1. What hardware did Colab actually give us?\n",
+    "\n",
+    "Colab assigns by availability, so check rather than assume. Want: **L4** and\n",
+    "**8 vCPUs**. A T4 with 2 vCPUs means the free tier - check Colab Settings -\n",
+    "Subscription."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os, subprocess, torch\n",
+    "\n",
+    "gpu = subprocess.run(\n",
+    "    ['nvidia-smi', '--query-gpu=name,memory.total', '--format=csv,noheader'],\n",
+    "    capture_output=True, text=True).stdout.strip()\n",
+    "print('GPU      ', gpu or 'NONE - set Runtime > Change runtime type > L4 GPU')\n",
+    "print('vCPUs    ', os.cpu_count())\n",
+    "print('torch    ', torch.__version__, '| cuda available:', torch.cuda.is_available())\n",
+    "print('torchvision', __import__('torchvision').__version__)\n",
+    "print()\n",
+    "print(subprocess.run(['df', '-h', '/content'], capture_output=True, text=True).stdout)\n",
+    "print('Need ~10 GB free on /content for the tile cache.')\n",
+    "\n",
+    "# Nothing to pip install: pipeline.py and finetune.py import only numpy at\n",
+    "# module level, and torch / torchvision / sklearn / PIL ship with Colab.\n",
+    "for mod in ['numpy', 'sklearn', 'PIL', 'torchvision']:\n",
+    "    try:\n",
+    "        __import__(mod)\n",
+    "        print('import', mod, 'OK')\n",
+    "    except Exception as e:\n",
+    "        print('import', mod, 'FAILED ->', e)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": ["## 2. Mount Drive"]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from google.colab import drive\n",
+    "drive.mount('/content/drive')\n",
+    "\n",
+    "import os\n",
+    "TAR = '/content/drive/MyDrive/palm.tar'\n",
+    "print('palm.tar found:', os.path.exists(TAR),\n",
+    "      '' if not os.path.exists(TAR)\n",
+    "      else '({:.2f} GB)'.format(os.path.getsize(TAR) / 1024 ** 3))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 3. Unpack onto local disk, then verify\n",
+    "\n",
+    "Unpacked to `/content`, never run from the Drive mount: training reads all\n",
+    "58071 tiles every epoch and Drive is a network filesystem.\n",
+    "\n",
+    "`pipeline.DATA` is `<directory of pipeline.py>/data`, and nothing writes into\n",
+    "`data/`, so this works with no code changes."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os, sys, subprocess\n",
+    "import numpy as np\n",
+    "\n",
+    "os.makedirs('/content/palm', exist_ok=True)\n",
+    "print(subprocess.run(['tar', '-xf', '/content/drive/MyDrive/palm.tar',\n",
+    "                      '-C', '/content/palm'],\n",
+    "                     capture_output=True, text=True).stderr or 'unpacked')\n",
+    "\n",
+    "os.chdir('/content/palm')\n",
+    "sys.path.insert(0, '/content/palm')\n",
+    "import pipeline\n",
+    "\n",
+    "print('DATA ->', pipeline.DATA)\n",
+    "man = pipeline.load_manifest()\n",
+    "y, g, yc, gc, classes = pipeline.load_labels()\n",
+    "crops = pipeline.crop_groups(man)\n",
+    "\n",
+    "ok = True\n",
+    "def check(label, cond, detail=''):\n",
+    "    global ok\n",
+    "    ok = ok and bool(cond)\n",
+    "    print(('  OK   ' if cond else '  FAIL ') + label, detail)\n",
+    "\n",
+    "check('manifest rows == labels', len(man) == len(y),\n",
+    "      '{} vs {}'.format(len(man), len(y)))\n",
+    "check('tiles == 58071', len(man) == 58071, len(man))\n",
+    "check('distinct crops == ycrop', len(crops) == len(yc),\n",
+    "      '{} vs {}'.format(len(crops), len(yc)))\n",
+    "check('crops == 3368', len(crops) == 3368, len(crops))\n",
+    "check('manuscripts == 159', len(set(g.tolist())) == 159, len(set(g.tolist())))\n",
+    "check('4 classes', len(classes) == 4, classes)\n",
+    "\n",
+    "missing = [r for r in list(crops)\n",
+    "           if not os.path.exists(os.path.join(pipeline.DATA,\n",
+    "                                              r.replace('/', os.sep)))]\n",
+    "check('all crop images on disk', not missing,\n",
+    "      '{} missing'.format(len(missing)) if missing else '3368 resolve')\n",
+    "\n",
+    "print()\n",
+    "print('VERIFIED - safe to continue' if ok else 'SOMETHING IS WRONG - stop here')"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 4. Build the tile cache (~4 min)\n",
+    "\n",
+    "Every tile decoded once into a 224x224 uint8 memmap, about 8.1 GB. Reading\n",
+    "tiles straight from the JPEGs instead means re-decoding each 3150x351 crop\n",
+    "strip once per tile, which measured at 40 tiles/s.\n",
+    "\n",
+    "The cache stays on `/content` and is **never** written to Drive. It rebuilds\n",
+    "in four minutes; syncing 8 GB would cost far more. A `tiles_u8.done` marker\n",
+    "is written only on completion, so an interrupted build rebuilds rather than\n",
+    "silently training on blank tiles."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "%cd /content/palm\n",
+    "!python -u finetune.py --cache-only"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 5. Throughput probe (~3 min) - STOP AND READ THE RESULT\n",
+    "\n",
+    "6000 random tiles, one epoch. **The accuracy here is meaningless** - ignore\n",
+    "it. The only number that matters is **tiles/s** on the epoch line.\n",
+    "\n",
+    "| tiles/s | meaning | what to do |\n",
+    "|---|---|---|\n",
+    "| 250+ | GPU is being fed well | run cells 6 and 7 |\n",
+    "| 150-250 | acceptable | run cells 6 and 7, expect about twice the estimate |\n",
+    "| under 150 | CPU augmentation is the bottleneck | stop and ask for the GPU-side TileSet |\n",
+    "\n",
+    "For reference the laptop GTX 1650 does **54 tiles/s** while its CPU could\n",
+    "supply 380 - there the GPU was starved. Colab inverts that: a much faster GPU\n",
+    "and fewer cores."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "%cd /content/palm\n",
+    "!python -u finetune.py --folds 1 --epochs 1 --limit 6000\n",
+    "\n",
+    "# With --limit set this writes nothing: it prints\n",
+    "# \"(smoke test - not written to results.csv)\"."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 6. Manuscript-grouped run (~70 min)\n",
+    "\n",
+    "5 folds, 5 epochs, folds cut on whole manuscripts. Comparable to every frozen\n",
+    "result so far.\n",
+    "\n",
+    "**Numbers to beat:** AlexNet best **0.5563**, DINOv2 **0.5761**, SigLIP best\n",
+    "**0.5844**. One standard error at n=159 is **+/-0.039**, so a win under 0.04\n",
+    "has not been shown."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "%cd /content/palm\n",
+    "!python -u finetune.py --folds 5 --epochs 5 2>&1 | tee /content/palm/ft_group5.log"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 7. Archive-grouped run (~70 min) - THE ONE THAT MATTERS\n",
+    "\n",
+    "Identical, except folds are cut on the EAP project, so whole photo sessions\n",
+    "are held out.\n",
+    "\n",
+    "Class correlates with archive in this dataset: 88% of the literature\n",
+    "manuscripts come from one project, EAP12171, which holds 81 of the 159\n",
+    "manuscripts. Under archive-grouped folds every frozen backbone fell from\n",
+    "about 0.52-0.55 to **0.32-0.38**, against chance 0.2516.\n",
+    "\n",
+    "Fine-tuning will probably raise cell 6's number: 11M free parameters, and the\n",
+    "photo-session cue is still in the training data. This cell asks whether it\n",
+    "learned the script or the session. **If cell 6 jumps and cell 7 does not,\n",
+    "that is not a win.**"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "%cd /content/palm\n",
+    "!python -u finetune.py --folds 5 --epochs 5 --group-by project 2>&1 | tee /content/palm/ft_project5.log"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## 8. Save results to Drive - RUN THIS AFTER EACH LONG RUN\n",
+    "\n",
+    "Everything under `/content` is destroyed when the runtime stops. Filenames\n",
+    "are listed explicitly rather than copied recursively, so the 8 GB tile cache\n",
+    "cannot be copied by accident."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import os, shutil, glob\n",
+    "\n",
+    "OUT = '/content/drive/MyDrive/palm_results'\n",
+    "os.makedirs(OUT, exist_ok=True)\n",
+    "\n",
+    "wanted = ['/content/palm/backbones/finetune_r18/results.csv',\n",
+    "          '/content/palm/backbones/finetune_r18/confusion.txt',\n",
+    "          '/content/palm/backbones/finetune_r18/meta.json']\n",
+    "wanted += sorted(glob.glob('/content/palm/*.log'))\n",
+    "\n",
+    "for src in wanted:\n",
+    "    if os.path.exists(src):\n",
+    "        shutil.copy2(src, os.path.join(OUT, os.path.basename(src)))\n",
+    "        print('saved  {:>8.1f} KB  {}'.format(\n",
+    "            os.path.getsize(src) / 1024, os.path.basename(src)))\n",
+    "    else:\n",
+    "        print('absent           ', os.path.basename(src))\n",
+    "\n",
+    "print()\n",
+    "print('in', OUT + ':')\n",
+    "for f in sorted(os.listdir(OUT)):\n",
+    "    print('   ', f)\n",
+    "\n",
+    "print()\n",
+    "print('--- results.csv ---')\n",
+    "p = os.path.join(OUT, 'results.csv')\n",
+    "print(open(p).read() if os.path.exists(p) else 'not written yet')"
+   ]
+  }
+ ]
+}

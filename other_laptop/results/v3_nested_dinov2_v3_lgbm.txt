@@ -1,0 +1,25 @@
+merged dataset, 345 manuscripts, 3 classes
+scores: ['0.7617']
+
+              precision    recall  f1-score   support
+
+      Tantra      0.755     0.722     0.738       115
+   astrology      0.737     0.730     0.734       115
+  literature      0.793     0.835     0.814       115
+
+    accuracy                          0.762       345
+   macro avg      0.762     0.762     0.762       345
+weighted avg      0.762     0.762     0.762       345
+
+
+confusion (rows=true):
+[[83 20 12]
+ [18 84 13]
+ [ 9 10 96]]
+
+chosen hyperparameters per fold:
+  {'learning_rate': 0.1, 'num_leaves': 63}
+  {'learning_rate': 0.1, 'num_leaves': 63}
+  {'learning_rate': 0.1, 'num_leaves': 31}
+  {'learning_rate': 0.1, 'num_leaves': 15}
+  {'learning_rate': 0.05, 'num_leaves': 63}

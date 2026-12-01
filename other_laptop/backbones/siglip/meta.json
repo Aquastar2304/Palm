@@ -1,0 +1,11 @@
+{
+  "backbone": "siglip",
+  "timm_id": "vit_base_patch16_siglip_224.webli",
+  "pool": "cls+mean",
+  "dim": 1536,
+  "tiles": 58071,
+  "img": 224,
+  "device": "cuda",
+  "fp16": true,
+  "extract_seconds": 6121.3
+}

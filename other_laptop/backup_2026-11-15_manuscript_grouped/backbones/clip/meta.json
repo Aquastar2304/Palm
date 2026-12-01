@@ -1,0 +1,11 @@
+{
+  "backbone": "clip",
+  "timm_id": "vit_base_patch16_clip_224.openai",
+  "pool": "cls+mean",
+  "dim": 1536,
+  "tiles": 58071,
+  "img": 224,
+  "device": "cuda",
+  "fp16": true,
+  "extract_seconds": 6165.9
+}

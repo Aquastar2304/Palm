@@ -1,0 +1,5 @@
+baseline,cv,accuracy,macro_f1,manuscripts
+uniform chance,-,0.2500,,159
+majority class,-,0.2516,0.1005,159
+archive prior,group5,0.4214,0.3896,159
+archive prior,project5,0.1132,0.0754,159

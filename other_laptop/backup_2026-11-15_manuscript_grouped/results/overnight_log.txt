@@ -1,0 +1,727 @@
+==============================================================================
+PROJECT PALM - overnight run   started 2026-11-15 02:52:35
+==============================================================================
+to run                 : alexnet, dinov2-loso, convnextv2, clip, siglip, fusion, fusion-loso, best-loso
+rough estimate         : 9h07m
+
+Safe to stop with Ctrl+C - rerun the same command to carry on.
+
+==============================================================================
+STAGE 1/8  alexnet   (est 12m, about 9h07m of work left)
+  AlexNet control - re-extract so fusion can include it
+  started 02:52:35
+------------------------------------------------------------------------------
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --only alexnet --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : alexnet
+cv        : group5 (StratifiedGroupKFold by manuscript, seed 0)
+reps      : full, pca256
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+ALEXNET   2012 supervised ImageNet CNN. The known ceiling, ~0.55.
+==============================================================================
+  model  torchvision/alexnet  (pooled)
+  device cuda   fp16 True   input 224x224   batch 32
+  tiles  58071  from 3368 crops
+  dim    4096
+  loader 6 worker process(es)   amp True
+    crop     4/3368   tiles     48/58071       4 tiles/s   ETA 265.2 min
+    crop   256/3368   tiles   4688/58071     149 tiles/s   ETA  6.0 min
+    crop   508/3368   tiles   9302/58071     192 tiles/s   ETA  4.2 min
+    crop   760/3368   tiles  13322/58071     209 tiles/s   ETA  3.6 min
+    crop  1012/3368   tiles  17146/58071     220 tiles/s   ETA  3.1 min
+    crop  1264/3368   tiles  21301/58071     227 tiles/s   ETA  2.7 min
+    crop  1516/3368   tiles  25993/58071     233 tiles/s   ETA  2.3 min
+    crop  1768/3368   tiles  30187/58071     236 tiles/s   ETA  2.0 min
+    crop  2020/3368   tiles  36467/58071     240 tiles/s   ETA  1.5 min
+    crop  2272/3368   tiles  41911/58071     242 tiles/s   ETA  1.1 min
+    crop  2524/3368   tiles  46590/58071     244 tiles/s   ETA  0.8 min
+    crop  2776/3368   tiles  49953/58071     246 tiles/s   ETA  0.6 min
+    crop  3028/3368   tiles  53670/58071     247 tiles/s   ETA  0.3 min
+    crop  3280/3368   tiles  56831/58071     247 tiles/s   ETA  0.1 min
+    crop  3368/3368   tiles  58071/58071     248 tiles/s   ETA  0.0 min
+  note: 3456 tile(s) recomputed in fp32 after a non-finite mixed-precision result
+  extracted in 4.1 min
+  all 58071 tile rows finite
+  pooled -> (3368, 4096)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           full         0.5031   0.5017   0.5407  -0.0390  1.0000      34
+  ExtraTrees    full         0.5031   0.5024   0.5398  -0.0374  1.0000      21
+  LightGBM      full         0.5220   0.5189   0.5287  -0.0098  1.0000     905
+  SVC_rbf_C10   full         0.5346   0.5341   0.4797  +0.0544  0.8891     249
+  CatBoost      full         0.5157   0.5151   0.5399  -0.0248  0.9993    3685
+  LDA           pca256       0.5472   0.5468   0.5407  +0.0061  0.8890       5
+  ExtraTrees    pca256       0.5094   0.5081   0.5398  -0.0317  1.0000      10
+  LightGBM      pca256       0.5157   0.5135   0.5287  -0.0152  1.0000      45
+  SVC_rbf_C10   pca256       0.4780   0.4797   0.4797  +0.0000  0.9953      14
+  CatBoost      pca256       0.5283   0.5265   0.5399  -0.0134  0.9999     204
+alexnet: ok in 90.5 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  alexnet     pca256    LDA           group5      0.5468  +0.0061
+  dinov2      pca256    LightGBM      group5      0.5422  +0.0135
+  dinov2      pca256    ExtraTrees    group5      0.5370  -0.0028
+  alexnet     full      SVC_rbf_C10   group5      0.5341  +0.0544
+  alexnet     pca256    CatBoost      group5      0.5265  -0.0134
+  dinov2      full      LightGBM      group5      0.5263  -0.0024
+  dinov2      pca256    LDA           group5      0.5261  -0.0146
+  dinov2      full      CatBoost      group5      0.5259  -0.0140
+  alexnet     full      LightGBM      group5      0.5189  -0.0098
+  dinov2      full      LDA           group5      0.5160  -0.0247
+  alexnet     full      CatBoost      group5      0.5151  -0.0248
+  alexnet     pca256    LightGBM      group5      0.5135  -0.0152
+  dinov2      full      ExtraTrees    group5      0.5133  -0.0265
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 90.5 min
+
+  alexnet finished in 1h31m
+
+==============================================================================
+STAGE 2/8  dinov2-loso   (est 50m, about 8h55m of work left)
+  DINOv2 under leave-one-manuscript-out (no extraction)
+  started 04:23:08
+------------------------------------------------------------------------------
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --loso --skip-extract --only dinov2 --reps pca256 --models LDA,ExtraTrees,LightGBM,SVC_rbf_C10 --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : dinov2
+cv        : loso159 (159 folds)
+reps      : pca256
+models    : LDA, ExtraTrees, LightGBM, SVC_rbf_C10
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+DINOV2   self-supervised, 142M images; best frozen linear-probe features
+==============================================================================
+  reusing existing Xtiles.npy
+  pooled -> (3368, 1536)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.5786   0.5816   0.5523  +0.0293  0.8978      55
+  ExtraTrees    pca256       0.5472   0.5457   0.5687  -0.0230  1.0000     255
+  LightGBM      pca256       0.5723   0.5724   0.5438  +0.0286  1.0000    1407
+  SVC_rbf_C10   pca256       0.5975   0.5987   0.5341  +0.0646  0.9971     554
+dinov2: ok in 37.9 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  alexnet     pca256    LDA           group5      0.5468  +0.0061
+  dinov2      pca256    ExtraTrees    loso159     0.5457  -0.0230
+  dinov2      pca256    LightGBM      group5      0.5422  +0.0135
+  dinov2      pca256    ExtraTrees    group5      0.5370  -0.0028
+  alexnet     full      SVC_rbf_C10   group5      0.5341  +0.0544
+  alexnet     pca256    CatBoost      group5      0.5265  -0.0134
+  dinov2      full      LightGBM      group5      0.5263  -0.0024
+  dinov2      pca256    LDA           group5      0.5261  -0.0146
+  dinov2      full      CatBoost      group5      0.5259  -0.0140
+  alexnet     full      LightGBM      group5      0.5189  -0.0098
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 37.9 min
+
+  dinov2-loso finished in 38m
+
+==============================================================================
+STAGE 3/8  convnextv2   (est 1h35m, about 8h05m of work left)
+  ConvNeXt-V2 Base - modern CNN, extraction + group5
+  started 05:01:09
+------------------------------------------------------------------------------
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --only convnextv2 --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : convnextv2
+cv        : group5 (StratifiedGroupKFold by manuscript, seed 0)
+reps      : full, pca256
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+CONVNEXTV2   modern CNN, ImageNet-22k; isolates architecture from pretraining
+==============================================================================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  model  convnextv2_base.fcmae_ft_in22k_in1k  (pooled)
+  device cuda   fp16 True   input 224x224   batch 32
+  tiles  58071  from 3368 crops
+  dim    1024
+  loader 6 worker process(es)   amp True
+    crop     4/3368   tiles     48/58071       2 tiles/s   ETA 446.0 min
+    crop   256/3368   tiles   4688/58071       9 tiles/s   ETA 96.4 min
+    crop   508/3368   tiles   9302/58071      10 tiles/s   ETA 83.9 min
+    crop   760/3368   tiles  13322/58071      10 tiles/s   ETA 75.7 min
+    crop  1012/3368   tiles  17146/58071      10 tiles/s   ETA 68.4 min
+    crop  1264/3368   tiles  21301/58071      10 tiles/s   ETA 60.9 min
+    crop  1516/3368   tiles  25993/58071      10 tiles/s   ETA 52.8 min
+    crop  1768/3368   tiles  30187/58071      10 tiles/s   ETA 45.8 min
+    crop  2020/3368   tiles  36467/58071      10 tiles/s   ETA 35.4 min
+    crop  2272/3368   tiles  41911/58071      10 tiles/s   ETA 26.4 min
+    crop  2524/3368   tiles  46590/58071      10 tiles/s   ETA 18.7 min
+    crop  2776/3368   tiles  49953/58071      10 tiles/s   ETA 13.2 min
+    crop  3028/3368   tiles  53670/58071      10 tiles/s   ETA  7.2 min
+    crop  3280/3368   tiles  56831/58071      10 tiles/s   ETA  2.0 min
+    crop  3368/3368   tiles  58071/58071      10 tiles/s   ETA  0.0 min
+  extracted in 94.4 min
+  all 58071 tile rows finite
+  pooled -> (3368, 1024)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           full         0.5031   0.5025   0.5407  -0.0382  0.9977       2
+  ExtraTrees    full         0.5157   0.5137   0.5398  -0.0261  1.0000       8
+  LightGBM      full         0.5283   0.5289   0.5287  +0.0002  1.0000     178
+  SVC_rbf_C10   full         0.5220   0.5212   0.4797  +0.0415  0.9918      30
+  CatBoost      full         0.5346   0.5351   0.5399  -0.0048  0.9992     782
+  LDA           pca256       0.4906   0.4906   0.5407  -0.0501  0.9297       1
+  ExtraTrees    pca256       0.5283   0.5261   0.5398  -0.0137  1.0000       7
+  LightGBM      pca256       0.5157   0.5137   0.5287  -0.0150  1.0000      38
+  SVC_rbf_C10   pca256       0.5157   0.5153   0.4797  +0.0356  0.9993      12
+  CatBoost      pca256       0.5283   0.5280   0.5399  -0.0119  1.0000     183
+convnextv2: ok in 115.3 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  alexnet     pca256    LDA           group5      0.5468  +0.0061
+  dinov2      pca256    ExtraTrees    loso159     0.5457  -0.0230
+  dinov2      pca256    LightGBM      group5      0.5422  +0.0135
+  dinov2      pca256    ExtraTrees    group5      0.5370  -0.0028
+  convnextv2  full      CatBoost      group5      0.5351  -0.0048
+  alexnet     full      SVC_rbf_C10   group5      0.5341  +0.0544
+  convnextv2  full      LightGBM      group5      0.5289  +0.0002
+  convnextv2  pca256    CatBoost      group5      0.5280  -0.0119
+  alexnet     pca256    CatBoost      group5      0.5265  -0.0134
+  dinov2      full      LightGBM      group5      0.5263  -0.0024
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 115.3 min
+
+  convnextv2 finished in 1h55m
+
+==============================================================================
+STAGE 4/8  clip   (est 2h15m, about 6h30m of work left)
+  CLIP ViT-B/16 - extraction + group5
+  started 06:56:33
+------------------------------------------------------------------------------
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --only clip --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : clip
+cv        : group5 (StratifiedGroupKFold by manuscript, seed 0)
+reps      : full, pca256
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+CLIP   400M image-text pairs; broad semantic vocabulary
+==============================================================================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  model  vit_base_patch16_clip_224.openai  (cls+mean)
+  device cuda   fp16 True   input 224x224   batch 32
+  tiles  58071  from 3368 crops
+  dim    1536
+  loader 6 worker process(es)   amp True
+    crop     4/3368   tiles     48/58071       3 tiles/s   ETA 333.7 min
+    crop   256/3368   tiles   4688/58071       9 tiles/s   ETA 96.8 min
+    crop   508/3368   tiles   9302/58071       9 tiles/s   ETA 87.2 min
+    crop   760/3368   tiles  13322/58071       9 tiles/s   ETA 79.7 min
+    crop  1012/3368   tiles  17146/58071       9 tiles/s   ETA 72.8 min
+    crop  1264/3368   tiles  21301/58071       9 tiles/s   ETA 65.2 min
+    crop  1516/3368   tiles  25993/58071       9 tiles/s   ETA 56.9 min
+    crop  1768/3368   tiles  30187/58071       9 tiles/s   ETA 49.5 min
+    crop  2020/3368   tiles  36467/58071       9 tiles/s   ETA 38.3 min
+    crop  2272/3368   tiles  41911/58071       9 tiles/s   ETA 28.6 min
+    crop  2524/3368   tiles  46590/58071       9 tiles/s   ETA 20.3 min
+    crop  2776/3368   tiles  49953/58071       9 tiles/s   ETA 14.4 min
+    crop  3028/3368   tiles  53670/58071       9 tiles/s   ETA  7.8 min
+    crop  3280/3368   tiles  56831/58071       9 tiles/s   ETA  2.2 min
+    crop  3368/3368   tiles  58071/58071       9 tiles/s   ETA  0.0 min
+  extracted in 102.8 min
+  all 58071 tile rows finite
+  pooled -> (3368, 1536)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           full         0.4591   0.4606   0.5407  -0.0801  1.0000       5
+  ExtraTrees    full         0.5346   0.5328   0.5398  -0.0070  1.0000      10
+  LightGBM      full         0.5409   0.5387   0.5287  +0.0100  1.0000     336
+  SVC_rbf_C10   full         0.5094   0.5088   0.4797  +0.0291  0.9599      63
+  CatBoost      full         0.5535   0.5522   0.5399  +0.0123  0.9990    1217
+  LDA           pca256       0.5283   0.5266   0.5407  -0.0141  0.9329       2
+  ExtraTrees    pca256       0.5409   0.5398   0.5398  +0.0000  1.0000       8
+  LightGBM      pca256       0.5409   0.5393   0.5287  +0.0106  1.0000      38
+  SVC_rbf_C10   pca256       0.5157   0.5159   0.4797  +0.0362  0.9973      13
+  CatBoost      pca256       0.5157   0.5116   0.5399  -0.0283  0.9999     189
+clip: ok in 134.3 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  clip        full      CatBoost      group5      0.5522  +0.0123
+  alexnet     pca256    LDA           group5      0.5468  +0.0061
+  dinov2      pca256    ExtraTrees    loso159     0.5457  -0.0230
+  dinov2      pca256    LightGBM      group5      0.5422  +0.0135
+  clip        pca256    ExtraTrees    group5      0.5398  +0.0000
+  clip        pca256    LightGBM      group5      0.5393  +0.0106
+  clip        full      LightGBM      group5      0.5387  +0.0100
+  dinov2      pca256    ExtraTrees    group5      0.5370  -0.0028
+  convnextv2  full      CatBoost      group5      0.5351  -0.0048
+  alexnet     full      SVC_rbf_C10   group5      0.5341  +0.0544
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 134.3 min
+
+  clip finished in 2h14m
+
+==============================================================================
+STAGE 5/8  siglip   (est 2h15m, about 4h15m of work left)
+  SigLIP ViT-B/16 - extraction + group5
+  started 09:10:57
+------------------------------------------------------------------------------
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --only siglip --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : siglip
+cv        : group5 (StratifiedGroupKFold by manuscript, seed 0)
+reps      : full, pca256
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+SIGLIP   sigmoid-loss image-text model; usually beats CLIP at equal size
+==============================================================================
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+  model  vit_base_patch16_siglip_224.webli  (cls+mean)
+  device cuda   fp16 True   input 224x224   batch 32
+  tiles  58071  from 3368 crops
+  dim    1536
+  loader 6 worker process(es)   amp True
+    crop     4/3368   tiles     48/58071       3 tiles/s   ETA 331.9 min
+    crop   256/3368   tiles   4688/58071       9 tiles/s   ETA 95.9 min
+    crop   508/3368   tiles   9302/58071       9 tiles/s   ETA 86.5 min
+    crop   760/3368   tiles  13322/58071       9 tiles/s   ETA 79.1 min
+    crop  1012/3368   tiles  17146/58071       9 tiles/s   ETA 72.2 min
+    crop  1264/3368   tiles  21301/58071       9 tiles/s   ETA 64.7 min
+    crop  1516/3368   tiles  25993/58071       9 tiles/s   ETA 56.4 min
+    crop  1768/3368   tiles  30187/58071       9 tiles/s   ETA 49.1 min
+    crop  2020/3368   tiles  36467/58071       9 tiles/s   ETA 38.0 min
+    crop  2272/3368   tiles  41911/58071       9 tiles/s   ETA 28.4 min
+    crop  2524/3368   tiles  46590/58071       9 tiles/s   ETA 20.2 min
+    crop  2776/3368   tiles  49953/58071       9 tiles/s   ETA 14.3 min
+    crop  3028/3368   tiles  53670/58071       9 tiles/s   ETA  7.7 min
+    crop  3280/3368   tiles  56831/58071       9 tiles/s   ETA  2.2 min
+    crop  3368/3368   tiles  58071/58071       9 tiles/s   ETA  0.0 min
+  extracted in 102.0 min
+  all 58071 tile rows finite
+  pooled -> (3368, 1536)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           full         0.5346   0.5338   0.5407  -0.0069  1.0000       5
+  ExtraTrees    full         0.5346   0.5330   0.5398  -0.0068  1.0000      10
+  LightGBM      full         0.5409   0.5395   0.5287  +0.0108  1.0000     302
+  SVC_rbf_C10   full         0.5283   0.5267   0.4797  +0.0470  0.9473      63
+  CatBoost      full         0.5849   0.5844   0.5399  +0.0445  0.9996    1208
+  LDA           pca256       0.5094   0.5099   0.5407  -0.0308  0.9344       2
+  ExtraTrees    pca256       0.5472   0.5473   0.5398  +0.0075  1.0000       8
+  LightGBM      pca256       0.5597   0.5595   0.5287  +0.0308  1.0000      39
+  SVC_rbf_C10   pca256       0.4843   0.4839   0.4797  +0.0042  0.9976      13
+  CatBoost      pca256       0.5283   0.5259   0.5399  -0.0140  0.9999     194
+siglip: ok in 132.9 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  siglip      full      CatBoost      group5      0.5844  +0.0445
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  siglip      pca256    LightGBM      group5      0.5595  +0.0308
+  clip        full      CatBoost      group5      0.5522  +0.0123
+  siglip      pca256    ExtraTrees    group5      0.5473  +0.0075
+  alexnet     pca256    LDA           group5      0.5468  +0.0061
+  dinov2      pca256    ExtraTrees    loso159     0.5457  -0.0230
+  dinov2      pca256    LightGBM      group5      0.5422  +0.0135
+  clip        pca256    ExtraTrees    group5      0.5398  +0.0000
+  siglip      full      LightGBM      group5      0.5395  +0.0108
+  clip        pca256    LightGBM      group5      0.5393  +0.0106
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 132.9 min
+
+  siglip finished in 2h13m
+
+==============================================================================
+STAGE 6/8  fusion   (est 20m, about 2h00m of work left)
+  All backbones concatenated - group5
+  started 11:24:00
+------------------------------------------------------------------------------
+  dinov2        1536 dims   3368 crops
+  convnextv2    1024 dims   3368 crops
+  clip          1536 dims   3368 crops
+  siglip        1536 dims   3368 crops
+  alexnet       4096 dims   3368 crops
+  fused -> (3368, 9728) from dinov2, convnextv2, clip, siglip, alexnet
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --only fusion --reps pca256 --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : fusion
+cv        : group5 (StratifiedGroupKFold by manuscript, seed 0)
+reps      : pca256
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+FUSION   all backbones concatenated - complementary errors
+==============================================================================
+  precomputed crop features - no extraction needed
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.5220   0.5235   0.5407  -0.0172  0.9572       7
+  ExtraTrees    pca256       0.5346   0.5312   0.5398  -0.0086  1.0000      12
+  LightGBM      pca256       0.5660   0.5635   0.5287  +0.0348  1.0000      41
+  SVC_rbf_C10   pca256       0.5535   0.5532   0.4797  +0.0735  0.9975      19
+  CatBoost      pca256       0.5723   0.5682   0.5399  +0.0283  1.0000     190
+fusion: ok in 4.5 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  siglip      full      CatBoost      group5      0.5844  +0.0445
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  fusion      pca256    CatBoost      group5      0.5682  +0.0283
+  fusion      pca256    LightGBM      group5      0.5635  +0.0348
+  siglip      pca256    LightGBM      group5      0.5595  +0.0308
+  fusion      pca256    SVC_rbf_C10   group5      0.5532  +0.0735
+  clip        full      CatBoost      group5      0.5522  +0.0123
+  siglip      pca256    ExtraTrees    group5      0.5473  +0.0075
+  alexnet     pca256    LDA           group5      0.5468  +0.0061
+  dinov2      pca256    ExtraTrees    loso159     0.5457  -0.0230
+  dinov2      pca256    LightGBM      group5      0.5422  +0.0135
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 4.5 min
+
+  fusion finished in 5m
+
+==============================================================================
+STAGE 7/8  fusion-loso   (est 50m, about 1h40m of work left)
+  Fusion under leave-one-manuscript-out
+  started 11:28:40
+------------------------------------------------------------------------------
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --loso --only fusion --reps pca256 --models LDA,ExtraTrees,LightGBM,SVC_rbf_C10 --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : fusion
+cv        : loso159 (159 folds)
+reps      : pca256
+models    : LDA, ExtraTrees, LightGBM, SVC_rbf_C10
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+FUSION   all backbones concatenated - complementary errors
+==============================================================================
+  precomputed crop features - no extraction needed
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.5723   0.5696   0.5523  +0.0173  0.9321     254
+  ExtraTrees    pca256       0.5346   0.5336   0.5687  -0.0351  1.0000     446
+  LightGBM      pca256       0.5597   0.5601   0.5438  +0.0163  1.0000    1525
+  SVC_rbf_C10   pca256       0.5660   0.5645   0.5341  +0.0304  0.9967     720
+fusion: ok in 49.1 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  siglip      full      CatBoost      group5      0.5844  +0.0445
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  fusion      pca256    LDA           loso159     0.5696  +0.0173
+  fusion      pca256    CatBoost      group5      0.5682  +0.0283
+  fusion      pca256    SVC_rbf_C10   loso159     0.5645  +0.0304
+  fusion      pca256    LightGBM      group5      0.5635  +0.0348
+  fusion      pca256    LightGBM      loso159     0.5601  +0.0163
+  siglip      pca256    LightGBM      group5      0.5595  +0.0308
+  fusion      pca256    SVC_rbf_C10   group5      0.5532  +0.0735
+  clip        full      CatBoost      group5      0.5522  +0.0123
+  siglip      pca256    ExtraTrees    group5      0.5473  +0.0075
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 49.1 min
+
+  fusion-loso finished in 49m
+
+==============================================================================
+STAGE 8/8  best-loso   (est 50m, about 50m of work left)
+  LOSO on the best new single backbone
+  started 12:17:51
+------------------------------------------------------------------------------
+  best new backbone at group5: siglip (CatBoost = 0.5844)
+  $ C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\run_all.py --loso --only siglip --skip-extract --reps pca256 --models LDA,ExtraTrees,LightGBM,SVC_rbf_C10 --batch 32
+==============================================================================
+PROJECT PALM - backbone comparison
+==============================================================================
+backbones : siglip
+cv        : loso159 (159 folds)
+reps      : pca256
+models    : LDA, ExtraTrees, LightGBM, SVC_rbf_C10
+
+verifying data ...
+  OK   data/tiles_manifest.csv
+  OK   data/y.npy
+  OK   data/groups.npy
+  OK   data/ycrop.npy
+  OK   data/gcrop.npy
+  OK   data/classes.json
+  OK   manifest rows == labels  (58071 vs 58071)
+  OK   labels == groups  (58071 vs 58071)
+  OK   distinct crops == ycrop  (3368 vs 3368)
+  OK   regrouped crop labels match ycrop.npy
+  OK   regrouped crop groups match gcrop.npy
+  OK   4 classes: Tantra, astrology, ayurveda, literature
+  OK   all 3368 crop images resolve on disk
+  OK   159 manuscripts (159 found)
+
+==============================================================================
+SIGLIP   sigmoid-loss image-text model; usually beats CLIP at equal size
+==============================================================================
+  reusing existing Xtiles.npy
+  pooled -> (3368, 1536)  (labels and groups match the stored arrays)
+  ----------------------------------------------------------------------------
+  model         repr            acc  macroF1  alexnet    delta   train     sec
+  LDA           pca256       0.5597   0.5606   0.5523  +0.0083  0.9071      54
+  ExtraTrees    pca256       0.5535   0.5486   0.5687  -0.0201  1.0000     260
+  LightGBM      pca256       0.5912   0.5855   0.5438  +0.0417  1.0000    1445
+  SVC_rbf_C10   pca256       0.5472   0.5462   0.5341  +0.0121  0.9964     555
+siglip: ok in 38.6 min
+
+==============================================================================
+LEADERBOARD - source-level macro-F1
+==============================================================================
+  backbone    repr      model         cv         macroF1    delta
+  dinov2      pca256    SVC_rbf_C10   loso159     0.5987  +0.0646
+  siglip      pca256    LightGBM      loso159     0.5855  +0.0417
+  siglip      full      CatBoost      group5      0.5844  +0.0445
+  dinov2      pca256    LDA           loso159     0.5816  +0.0293
+  dinov2      pca256    CatBoost      group5      0.5761  +0.0362
+  dinov2      pca256    SVC_rbf_C10   group5      0.5735  +0.0938
+  dinov2      pca256    LightGBM      loso159     0.5724  +0.0286
+  fusion      pca256    LDA           loso159     0.5696  +0.0173
+  fusion      pca256    CatBoost      group5      0.5682  +0.0283
+  fusion      pca256    SVC_rbf_C10   loso159     0.5645  +0.0304
+  fusion      pca256    LightGBM      group5      0.5635  +0.0348
+  siglip      pca256    LDA           loso159     0.5606  +0.0083
+  fusion      pca256    LightGBM      loso159     0.5601  +0.0163
+  siglip      pca256    LightGBM      group5      0.5595  +0.0308
+  fusion      pca256    SVC_rbf_C10   group5      0.5532  +0.0735
+
+  best delta vs AlexNet: +0.0938  (dinov2 / pca256 / SVC_rbf_C10)
+  -> EXCEEDS the +/-0.039 standard error. Real. Worth a LOSO run:
+     python run_all.py --loso --skip-extract --only dinov2 --models SVC_rbf_C10
+
+  summary written to C:\Users\sohan\OneDrive\Documents\Projects\Project Palm\other_laptop\results\summary.csv
+total 38.6 min
+
+  best-loso finished in 39m
+
+==============================================================================
+ALL STAGES DONE in 10h04m   2026-11-15 12:56:31
+==============================================================================
+==============================================================================
+VERDICT - each backbone's BEST against AlexNet's BEST
+==============================================================================
+
+  group5   AlexNet best = 0.5563  (KNN_cosine_k5 / pca256, best of 26 models)
+  ------------------------------------------------------------------------
+  backbone         best   vs alex  model         repr      reading
+  siglip         0.5844   +0.0281  CatBoost      full      tie (inside +/-0.039)
+  dinov2         0.5761   +0.0198  CatBoost      pca256    tie (inside +/-0.039)
+  fusion         0.5682   +0.0119  CatBoost      pca256    tie (inside +/-0.039)
+  clip           0.5522   -0.0041  CatBoost      full      tie (inside +/-0.039)
+  convnextv2     0.5351   -0.0212  CatBoost      full      tie (inside +/-0.039)
+
+  loso159   AlexNet best = 0.5687  (ExtraTrees / pca256, best of 26 models)
+  ------------------------------------------------------------------------
+  backbone         best   vs alex  model         repr      reading
+  dinov2         0.5987   +0.0300  SVC_rbf_C10   pca256    tie (inside +/-0.039)
+  siglip         0.5855   +0.0168  LightGBM      pca256    tie (inside +/-0.039)
+  fusion         0.5696   +0.0009  LDA           pca256    tie (inside +/-0.039)
+
+  Reminder: +/-0.039 is one standard error at n=159 manuscripts,
+  and these 'best' figures are maxima over many models, which is
+  biased upward even when nothing is genuinely better.  A backbone
+  that wins by less than 0.04 has not been shown to be better.
+  loso159 is the number to trust: group5 trains on smaller folds and
+  has flattered every change tried on this dataset so far.
+==============================================================================

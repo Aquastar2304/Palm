@@ -1,0 +1,12 @@
+{
+  "sources": [
+    "dinov2",
+    "convnextv2",
+    "clip",
+    "siglip",
+    "alexnet"
+  ],
+  "dim": 9728,
+  "crops": 3368,
+  "built": "2026-11-15 11:24:05"
+}

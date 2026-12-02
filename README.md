@@ -103,7 +103,7 @@ independent, and free from how the tiler already works.
 | path | what |
 |---|---|
 | `scripts/palm_v2.py` | leaf detection, tiling, informativeness filter |
-| `New Dataset/v3_select.py` | manuscript selection, archive-confound balancing |
+| `New Dataset/v3_select.py` | manuscript selection |
 | `New Dataset/v3_collect.py` | IIIF fetching and cropping |
 | `other_laptop/pipeline.py` | feature extraction, pooling, data loading |
 | `other_laptop/dct.py` | DCT spectral features (198 named dims) |

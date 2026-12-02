@@ -113,6 +113,8 @@ independent, and free from how the tiler already works.
 | `other_laptop/layout.py` | 26 hand-written structural features |
 | `other_laptop/backbones/*/spec.py` | one file per representation tried |
 | `other_laptop/results/` | logs, nested-CV results, SHAP report and charts |
+| `other_laptop/report_figs.py` | train/val/test split, report figures, saves the demo model |
+| `webapp/` | interactive demo: upload pages and watch the pipeline run |
 
 ## Reproducing
 
@@ -127,6 +129,56 @@ python other_laptop/shap_v3.py
 
 `run_v3.py` takes `--backbone`, `--fuse`, `--clf {svc,lgbm}`, `--drop-blank`.
 `PALM_DATA` points the pipeline at an alternative dataset export.
+
+## Interactive demo
+
+`webapp/` is a local web page that runs uploaded page photographs through the
+real pipeline and animates each stage — leaf detection, cropping, tiling,
+preprocessing, frozen DINOv2, pooling, PCA + SVM — as its result arrives, then
+combines the pages into a manuscript prediction by mean probability. Nothing in
+it is simulated except the network drawing, which is labelled as an illustration.
+
+**Requirements**
+
+- The project's Python environment: `torch` (CUDA build recommended), `torchvision`,
+  `timm`, `scikit-learn`, `numpy`, `pillow`. The server itself uses only the
+  standard library — no Flask or other web framework.
+- The trained model at `presentation/final/model/palm_dinov2_svc.pkl`. It is not
+  in the repository; build it with `python other_laptop/report_figs.py` after
+  the reproduction steps above.
+- DINOv2 weights in the local Hugging Face cache. The server runs offline by
+  default, so the first time on a new machine allow one download:
+
+  ```bash
+  HF_HUB_OFFLINE=0 python webapp/server.py        # PowerShell: $env:HF_HUB_OFFLINE=0
+  ```
+
+**Run**
+
+```bash
+python webapp/server.py
+```
+
+Open **http://localhost:8765** and wait for the status pill to read
+*Model ready* (about 15 s). Set `PALM_PORT` to use another port.
+
+**Use**
+
+1. Drag in 5–10 page photographs of one manuscript (JPG or PNG), or tick
+   *already cropped* if they are leaf-only crops.
+2. Or pick one of the **held-out manuscripts** listed under the upload box —
+   test-split manuscripts the model never trained on, shown with their
+   catalogue label. This list appears only when `other_laptop/data_merged/`,
+   the cached DINOv2 features and the raw photographs in `New Dataset/` are
+   present; uploading works without them.
+3. Press **Start Processing**. Use pause, previous/next, replay, the speed
+   control (0.5×–4×) or *Skip to results*. Click a page card or a tile for its
+   details.
+
+Unreadable files, pages with no detectable leaf and blank leaves are skipped
+with a reason; the remaining pages are still classified. The model knows only
+Tantra, astrology and literature — any other subject is still forced into one
+of the three.
 
 ## Not included
 

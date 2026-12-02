@@ -58,7 +58,7 @@ of crops costs **0.007**, less than the run's own standard deviation. The
 confound is real but minor.
 
 **The DCT model** has 198 named features with physical meanings, so TreeSHAP on
-it explains the *task* rather than the model:
+it can say what the signal physically is:
 
 | feature | meaning | Tantra | astrology | literature |
 |---|---|---|---|---|
@@ -67,10 +67,18 @@ it explains the *task* rather than the model:
 | `rowper_32_64` | 16–32 text lines down the leaf | 0.214 | 0.109 | **0.232** |
 | `diag_0_8` | diagonal energy | **0.177** | 0.058 | 0.118 |
 
-Ruled grids and yantra frames in astrology and Tantra, essentially absent in
-literature; dense regular line pitch in literature; diagonal structure only in
-Tantra. The spectral features recover the palaeographic intuition independently
-of the neural model.
+We first read the column features as ruled grids and yantra frames. Inspecting
+the pages that score highest on them did not support that: they are short,
+damaged fragments. A tile is as tall as the leaf, so shorter leaves put more
+vertical end-edges into tiles, and the column features track **leaf shape**
+(Spearman ρ = −0.82 for `colper_4_8`).
+
+Leaf format is itself a domain cue here — median length ÷ height is 11.1 for
+literature against 7.8 for astrology and 7.0 for Tantra — and **aspect ratio alone
+reaches macro-F1 0.531 ± 0.004**, well below the main model's 0.769. Line pitch
+(`rowper_32_64`) is the strongest cue independent of shape (ρ = 0.02). Diagonal
+energy responds to drawn figures on some Tantra pages, but also to near-blank
+leaves, so it is not a clean diagram detector.
 
 ## Pipeline
 

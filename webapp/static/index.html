@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palm · Manuscript Reader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2.4"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.4">
+        <path d="M32 9c6 8 6 15 0 23-6-8-6-15 0-23z"/><path d="M32 55c6-8 6-15 0-23-6 8-6 15 0 23z"/>
+        <path d="M9 32c8-6 15-6 23 0-8 6-15 6-23 0z"/><path d="M55 32c-8-6-15-6-23 0 8 6 15 6 23 0z"/>
+      </g>
+      <circle cx="32" cy="32" r="4" fill="currentColor"/>
+    </svg>
+    <span class="word">Palm</span>
+  </div>
+  <p class="tag">the oldest leaves <em>read</em> without reading</p>
+  <div id="status" class="status"><span class="dot"></span><span class="txt">Connecting…</span></div>
+</header>
+
+<main>
+  <!-- ============================================================ UPLOAD -->
+  <section id="upload" class="block">
+    <div class="block-head">
+      <p class="eyebrow">Step 1 · your pages</p>
+      <h1>Upload Your <em>Palm</em> Manuscript</h1>
+      <p class="lead">Drop 5–10 page photographs of <b>one</b> manuscript. Watch the trained model find each leaf, cut it into tiles, read it with a frozen DINOv2 and classify it as Tantra, astrology or literature.</p>
+    </div>
+
+    <div class="upload-grid">
+      <label id="drop" class="drop" tabindex="0">
+        <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple hidden>
+        <div class="drop-inner">
+          <svg viewBox="0 0 48 48" class="drop-ico" aria-hidden="true"><path d="M24 31V11m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 29v6a4 4 0 0 0 4 4h22a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          <p class="drop-title">Drag &amp; drop page photos</p>
+          <p class="drop-sub">JPG · JPEG · PNG — several at once</p>
+          <span class="pill pill-gold">Browse files</span>
+        </div>
+      </label>
+
+      <div class="side">
+        <div class="files-head">
+          <h3><span id="fileCount">0</span> pages</h3>
+          <button id="clearBtn" class="link" type="button">Clear all</button>
+        </div>
+        <div id="fileList" class="file-list"><p class="empty">No pages yet.</p></div>
+        <div id="uploadMsg" class="msgs"></div>
+
+        <label class="check">
+          <input id="croppedChk" type="checkbox">
+          <span class="box"></span>
+          <span>My images are already cropped palm-leaf pages.<small>Skips leaf detection and goes straight to tiling.</small></span>
+        </label>
+
+        <button id="startBtn" class="pill pill-maroon big" type="button" disabled>Start Processing</button>
+      </div>
+    </div>
+
+    <div class="samples">
+      <p class="eyebrow">or try a held-out manuscript <span class="muted">— from the test split, never seen in training</span></p>
+      <div id="sampleList" class="sample-list"><p class="muted">Loading samples…</p></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ THEATRE -->
+  <section id="theatre" class="block hidden">
+    <div class="theatre-head">
+      <div>
+        <p class="eyebrow">Step 2 · the pipeline, live</p>
+        <h2>Watching the model <em>read</em></h2>
+      </div>
+      <div id="pageStrip" class="page-strip"></div>
+    </div>
+
+    <ol id="timeline" class="timeline">
+      <li data-i="0">Upload</li><li data-i="1">Detection</li><li data-i="2">Cropping</li>
+      <li data-i="3">Tiling</li><li data-i="4">Preprocessing</li><li data-i="5">Classification</li><li data-i="6">Results</li>
+    </ol>
+
+    <div class="stage-card">
+      <div class="stage-cap">
+        <span id="capStep" class="cap-step"></span>
+        <h3 id="capTitle"></h3>
+        <p id="capMsg"></p>
+      </div>
+      <div id="stage" class="stage"></div>
+      <div id="waiting" class="waiting hidden"><span class="spin"></span><span class="txt"></span></div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <button id="prevBtn" class="ctrl" title="Previous step"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button id="playBtn" class="ctrl ctrl-main" title="Pause / resume"><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <button id="nextBtn" class="ctrl" title="Next step"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button id="replayBtn" class="ctrl" title="Replay this step"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
+        <button id="restartBtn" class="ctrl" title="Restart from the beginning"><svg viewBox="0 0 24 24"><path d="M6 6v12M18 6l-8 6 8 6z"/></svg></button>
+      </div>
+      <div class="ctrl-group">
+        <span class="muted small">Speed</span>
+        <div id="speed" class="seg"><button data-s="0.5">0.5×</button><button data-s="1" class="on">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+        <button id="skipBtn" class="pill pill-ghost">Skip to results</button>
+        <button id="newBtn" class="pill pill-ghost">New upload</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">Classes supported: <b>Tantra · astrology · literature</b>. A manuscript on any other subject is still forced into one of these three. Everything shown is computed live by the project's real pipeline and saved model (<code>palm_dinov2_svc.pkl</code>, macro-F1 0.769 ± 0.006 in nested CV).</p>
+</main>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card"><button class="modal-x" aria-label="Close">×</button><div id="modalBody"></div></div>
+</div>
+<div id="pop" class="pop hidden"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
